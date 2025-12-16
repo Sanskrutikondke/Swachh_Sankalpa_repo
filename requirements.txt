@@ -1,0 +1,6 @@
+Flask
+Flask-Mail
+Pillow
+numpy
+opencv-python
+werkzeug

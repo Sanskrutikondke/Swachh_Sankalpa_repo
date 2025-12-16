@@ -1,0 +1,20 @@
+{% extends 'base_layout.html' %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<div class="leaderboard">
+    <table>
+        <tr>
+            <th>Rank</th>
+            <th>User</th>
+            <th>Points</th>
+        </tr>
+        {% for u in users %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ u['username'] }}</td>
+            <td>{{ u['points'] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

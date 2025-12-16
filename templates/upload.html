@@ -1,0 +1,57 @@
+{% extends 'base_layout.html' %}
+{% block title %}Upload Proof - Swachh Sankalp{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+  <h2>📸 Upload Your Cleanliness Contribution</h2>
+  <p>Share your cleanup activity by uploading a photo or a short video.</p>
+
+  <!-- Upload Form -->
+  <form method="POST" enctype="multipart/form-data" class="upload-form">
+    <label for="uploadType">Select Upload Type:</label>
+    <select id="uploadType" name="uploadType" required>
+      <option value="">-- Choose --</option>
+      <option value="image">🖼️ Photo</option>
+      <option value="video">🎥 Video</option>
+    </select>
+
+    <label for="media">Upload File:</label>
+    <input type="file" id="media" name="media" accept="image/*,video/*" required>
+
+    <label for="description">Description:</label>
+    <textarea id="description" name="description" placeholder="Describe your activity..." required></textarea>
+
+    <button type="submit" class="btn btn-primary">Submit Proof</button>
+  </form>
+
+  <hr>
+
+  <!-- Recent Uploads Section -->
+  <h3>Recent Community Uploads</h3>
+  <div class="gallery-grid">
+    {% for proof in proofs %}
+      <div class="card">
+        {% if proof.media_type == 'image' %}
+          <img src="{{ url_for('uploaded_file', filename=proof.media_filename) }}" alt="proof">
+        {% else %}
+          <video controls>
+            <source src="{{ url_for('uploaded_file', filename=proof.media_filename) }}" type="video/mp4">
+          </video>
+        {% endif %}
+
+        <div class="card-body">
+          <p>{{ proof.description }}</p>
+          <small>By {{ proof.username }} on {{ proof.timestamp }}</small>
+
+          <!-- ✅ Delete Button -->
+          <form action="{{ url_for('delete_proof', proof_id=proof.id) }}" method="POST" style="display:inline;">
+            <button type="submit" class="delete-btn" onclick="return confirm('Are you sure you want to delete this proof?')">
+              🗑 Delete
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

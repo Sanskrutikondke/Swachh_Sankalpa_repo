@@ -1,0 +1,78 @@
+{% extends 'base_layout.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="text-align: center; margin-top: 30px;">
+    <h2>Welcome, {{ user['name'] or user['username'] }} 👋</h2>
+    {% if session.get('is_admin') %}
+    <div style="margin-top: 15px;">
+        <a href="{{ url_for('admin_panel') }}" style="
+         display:inline-block;
+         padding:10px 22px;
+         background:#2e7d32;
+         color:white;
+         font-weight:600;
+         border-radius:8px;
+         text-decoration:none;
+         font-size:16px;
+         box-shadow:0 2px 6px rgba(0,0,0,0.15);
+         transition:0.3s;
+       " onmouseover="this.style.background='#1b5e20';" onmouseout="this.style.background='#2e7d32';">
+            🛠️ Admin Dashboard
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="points-card"
+        style="margin: 20px auto; padding: 15px 25px; background: #f0f8ff; border-radius: 12px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <span style="font-size: 18px;">🏆 Your Points:</span>
+        <strong style="font-size: 22px; color: #28a745;">{{ user['points'] }}</strong>
+        <a class="btn btn-outline" href="{{ url_for('redeem') }}" style="margin-left: 15px;">Redeem</a>
+    </div>
+
+
+    <h3 style="margin-top: 40px;">Your Submissions</h3>
+
+    <div class="media-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">
+        {% for p in proofs %}
+        <div class="media-card"
+            style="border: 1px solid #ddd; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+            {% if p['media_type'] == 'video' %}
+            <video controls style="width: 100%; height: auto;">
+                <source src="{{ url_for('uploaded_file', filename=p['media_filename']) }}" type="video/mp4">
+            </video>
+            {% else %}
+            <img src="{{ url_for('uploaded_file', filename=p['media_filename']) }}" alt="p"
+                style="width: 100%; height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body" style="padding: 10px;">
+                <p style="margin: 5px 0;">{{ p['description'] }}</p>
+                <small style="color: #555;">
+                    <p>
+                        Score: {{ '10' if p['approved'] else '0.00' }}
+                        | Approved: {{ 'Yes' if p['approved'] else 'No' }}
+                    </p>
+
+                    {% if p['approved'] %}
+                    <p style="color:green; font-weight:bold;">
+                        🎉 Congratulations! You earned 10 points for this submission.
+                    </p>
+                    {% endif %}
+                </small>
+
+
+                <!-- ✅ Delete button now POST method -->
+                <form action="{{ url_for('delete_proof', proof_id=p['id']) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-outline confirm-delete" style="margin-top: 8px;"
+                        onclick="return confirm('Are you sure you want to delete this proof?')">
+                        🗑 Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

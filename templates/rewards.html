@@ -1,0 +1,47 @@
+{% extends 'base_layout.html' %}
+{% block title %}Redeem Rewards{% endblock %}
+
+{% block content %}
+<h2>🎁 Redeem Your Rewards</h2>
+
+<div class="form-card">
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <p style="color: var(--muted); font-weight: 500;">
+        Exchange your hard-earned points for exciting rewards below.  
+        Every small effort makes a big difference — let's keep our planet clean and green! 🌎✨
+    </p>
+
+    <form method="post" id="redeemForm">
+        <label for="reward_name">Choose your reward:</label>
+        <select name="reward_name" id="reward_name" onchange="updatePoints()">
+            {% for r in rewards %}
+            <option value="{{ r.name }}" data-points="{{ r.points }}">
+                {{ r.name }} - {{ r.points }} pts
+            </option>
+            {% endfor %}
+        </select>
+
+        <input type="hidden" id="points_needed" name="points_needed" value="{{ rewards[0].points }}">
+
+        <div style="margin-top:10px">
+            <button class="btn btn-primary" type="submit">Redeem</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function updatePoints() {
+    const select = document.getElementById('reward_name');
+    const selected = select.options[select.selectedIndex];
+    document.getElementById('points_needed').value = selected.getAttribute('data-points');
+}
+</script>
+{% endblock %}

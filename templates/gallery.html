@@ -1,0 +1,66 @@
+{% extends 'base_layout.html' %}
+{% block title %}Community Gallery{% endblock %}
+
+{% block content %}
+<section class="gallery-section">
+  <h2 class="page-title">Community Gallery</h2>
+  <p class="subtitle">Explore inspiring contributions and real efforts towards a cleaner, greener India 🌿</p>
+
+  <div class="gallery-grid">
+
+    <!-- === User Uploaded Proofs === -->
+    {% for proof in proofs %}
+      <div class="card">
+        {% if proof.media_type == 'image' %}
+          <img src="{{ url_for('uploaded_file', filename=proof.media_filename) }}" alt="proof">
+        {% elif proof.media_type == 'video' %}
+          <video controls>
+            <source src="{{ url_for('uploaded_file', filename=proof.media_filename) }}">
+          </video>
+        {% endif %}
+        <div class="card-body">
+          <p>{{ proof.description }}</p>
+          <small>By {{ proof.username }} — {{ proof.timestamp }}</small>
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- === Static Gallery Images === -->
+    <div class="card">
+      <img src="{{ url_for('static', filename='images/hero_clean.jpg') }}" alt="Hero Clean">
+      <div class="card-body">
+        <p>Citizens leading by example — cleanliness starts with us!</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="{{ url_for('static', filename='images/neighbourhood.jpg') }}" alt="Neighbourhood">
+      <div class="card-body">
+        <p>Community cleaning drives bring people together 🤝</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="{{ url_for('static', filename='images/park_cleanup.jpg') }}" alt="Park Cleanup">
+      <div class="card-body">
+        <p>Green parks, cleaner air — let’s preserve our local nature 🌳</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="{{ url_for('static', filename='images/street_cleanup.jpg') }}" alt="Street Cleanup">
+      <div class="card-body">
+        <p>Streets shining bright with collective effort ✨</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="{{ url_for('static', filename='images/reward_badges.png') }}" alt="Reward Badges">
+      <div class="card-body">
+        <p>Earn badges for every meaningful contribution 🏅</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

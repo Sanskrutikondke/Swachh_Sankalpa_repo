@@ -1,0 +1,94 @@
+{% extends "base_layout.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container" style="max-width: 1200px; margin: auto; padding-top: 30px;">
+
+    <h2 style="text-align:center; margin-bottom: 20px; color:#1b5e20;">
+        🛠️ Admin Dashboard
+    </h2>
+
+    <div style="text-align:center; margin-bottom:20px;">
+        <a href="{{ url_for('dashboard') }}" 
+           class="btn btn-outline"
+           style="margin-right:10px;">
+           ⬅ Back to User Panel
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+   style="
+      display:inline-block;
+      padding:8px 18px;
+      background:#5ad060;
+      color:white;
+      border-radius:6px;
+      text-decoration:none;
+      font-weight:600;
+      transition:0.3s;
+   "
+   onmouseover="this.style.background='#c62828';"
+   onmouseout="this.style.background='#056b0a';">
+   🚪 Logout
+</a>
+
+    </div>
+
+    <div style="background:white; padding:20px; border-radius:10px; 
+        box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+
+        <h3 style="margin-bottom:15px;">Pending Proof Approvals</h3>
+        
+        {% if proofs|length == 0 %}
+            <p style="text-align:center; color:#555;">No submissions pending approval ✅</p>
+        {% else %}
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background:#e8f5e9; text-align:left;">
+                    <th style="padding:10px;">User</th>
+                    <th style="padding:10px;">Description</th>
+                    <th style="padding:10px;">Media</th>
+                    <th style="padding:10px;">Score</th>
+                    <th style="padding:10px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in proofs %}
+                <tr style="border-bottom:1px solid #ddd;">
+                    <td style="padding:10px;">{{ p['username'] }}</td>
+                    <td style="padding:10px;">{{ p['description'] }}</td>
+                    <td style="padding:10px;">
+                        {% if p['media_type'] == 'video' %}
+                            <video width="180" controls>
+                                <source src="{{ url_for('uploaded_file', filename=p['media_filename']) }}">
+                            </video>
+                        {% else %}
+                            <img src="{{ url_for('uploaded_file', filename=p['media_filename']) }}" 
+                                 width="180" height="120" style="object-fit:cover; border-radius:8px;">
+                        {% endif %}
+                    </td>
+                    <td style="padding:10px;">{{ "%.2f"|format(p['auto_score']) }}</td>
+
+                    <td style="padding:10px;">
+                        <form action="{{ url_for('approve_proof', proof_id=p['id']) }}" 
+                              method="POST" style="display:inline;">
+                            <button class="btn btn-success">✔ Approve</button>
+                        </form>
+
+                        <form action="{{ url_for('reject_proof', proof_id=p['id']) }}" 
+                              method="POST" style="display:inline;">
+                            <button class="btn btn-danger"
+                                onclick="return confirm('Reject this proof?');">
+                                ✖ Reject
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
